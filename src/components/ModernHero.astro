@@ -153,9 +153,11 @@ const t = useTranslations(lang);
     }
   }
 
-  /* El recorte llega cortado por abajo (el torso toca el borde de la imagen).
-     Sin marco que lo disimule, ese corte recto se vería sobre el dorado, así
-     que se difumina para que la figura se funda con la banda. */
+  /* El recorte viene cortado por el encuadre: el torso toca el borde de abajo
+     y los hombros tocan los dos laterales. Sin marco que lo disimule, esos
+     cortes rectos se ven sobre el fondo, así que la figura se difumina contra
+     los tres bordes. Son dos máscaras multiplicadas entre sí (`intersect`):
+     la vertical deshace el corte de abajo y la horizontal los de los lados. */
   .hero-photo {
     /* Las paradas intermedias evitan que se note dónde arranca el degradado:
        con una sola parada queda una línea horizontal sobre la camiseta. */
@@ -167,8 +169,23 @@ const t = useTranslations(lang);
       rgba(0, 0, 0, 0.38) 91%,
       transparent 100%
     );
-    -webkit-mask-image: var(--hero-fade);
-    mask-image: var(--hero-fade);
+    /* A la altura de la cara los laterales de la imagen ya son transparentes,
+       así que esto sólo muerde donde hay hombro cortado. */
+    --hero-sides: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.45) 5%,
+      rgba(0, 0, 0, 0.85) 11%,
+      #000 17%,
+      #000 83%,
+      rgba(0, 0, 0, 0.85) 89%,
+      rgba(0, 0, 0, 0.45) 95%,
+      transparent 100%
+    );
+    -webkit-mask-image: var(--hero-fade), var(--hero-sides);
+    mask-image: var(--hero-fade), var(--hero-sides);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 
   .hero-chip {
