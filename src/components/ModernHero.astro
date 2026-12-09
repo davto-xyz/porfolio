@@ -1,7 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import SocialIcons from './SocialIcons.astro';
-import heroImage from '../assets/images/hero.png';
+// Recorte con fondo transparente: la foto va suelta sobre la banda dorada,
+// sin el círculo que traía incrustado la imagen anterior (hero.png)
+import heroPhoto from '../assets/images/Sujeto.png';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
@@ -18,47 +20,58 @@ const t = useTranslations(lang);
       </div>
     </div>
 
-    <div class="relative z-10 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-14 items-center mt-12">
-      <!-- Texto -->
-      <div class="hero-animate text-center lg:text-left order-2 lg:order-1">
-        <span class="badge">
+    <!-- Foto al centro, texto repartido a izquierda y derecha.
+         En móvil las tres columnas se apilan en este mismo orden. -->
+    <div class="relative z-10 mt-12 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8 xl:gap-12">
+
+      <!-- Izquierda: disponibilidad y titular -->
+      <div class="hero-animate text-center lg:text-right">
+        <!-- `text-left` para que, si el texto parte en dos líneas en pantallas
+             medianas, no herede el alineado a la derecha de la columna -->
+        <span class="badge text-left">
           <span class="dotp"></span>
           {t.hero.available}
         </span>
 
-        <h1 class="display text-5xl sm:text-6xl xl:text-7xl text-ink mt-7 max-w-[12ch] mx-auto lg:mx-0">
+        <h1 class="display text-5xl sm:text-6xl xl:text-7xl text-ink mt-7 max-w-[11ch] mx-auto lg:mr-0">
           {t.hero.greeting}
         </h1>
+      </div>
 
-        <div class="hero-animate mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-          <span class="chip chip-lg rotate-[-1.5deg] shadow-[5px_5px_0_var(--ink-strong)]">{t.hero.roles[0]}</span>
-          <span class="font-display font-extrabold text-3xl text-ink">&</span>
-          <span class="chip chip-lg rotate-[1.5deg] shadow-[5px_5px_0_var(--ink-strong)]">{t.hero.roles[1]}</span>
-        </div>
-
-        <p class="hero-animate mt-7 text-lg font-semibold text-ink/75 leading-snug max-w-[42ch] mx-auto lg:mx-0">
-          {t.hero.description}
-        </p>
-
-        <div class="hero-animate flex items-center justify-center lg:justify-start mt-8">
-          <SocialIcons size="lg" />
+      <!-- Centro: la foto, sin marco ni círculo detrás -->
+      <div class="hero-animate relative mx-auto w-full max-w-[17rem] sm:max-w-[20rem] xl:max-w-[22rem]">
+        <Image
+          src={heroPhoto}
+          alt={t.hero.imageAlt}
+          class="hero-photo w-full h-auto"
+          loading="eager"
+          format="webp"
+          quality={100}
+          data-hero-tilt
+        />
+        <div class="hero-chip">
+          <b>✦</b> {t.hero.location}
         </div>
       </div>
 
-      <!-- Foto enmarcada -->
-      <div class="hero-animate relative w-full max-w-xs sm:max-w-sm mx-auto order-1 lg:order-2">
-        <div class="bg-white border-3 border-ink rounded-2xl p-3 rotate-[-2deg] shadow-[9px_9px_0_var(--ink-strong)]" data-hero-tilt>
-          <Image
-            src={heroImage}
-            alt={t.hero.imageAlt}
-            class="w-full rounded-xl border-2 border-ink object-cover"
-            loading="eager"
-            format="webp"
-            quality={100}
-          />
+      <!-- Derecha: roles, descripción y redes -->
+      <div class="hero-animate text-center lg:text-left">
+        <!-- El "&" va unido al segundo rol para que, al partirse la línea,
+             no se quede colgando al final de la primera -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+          <span class="chip chip-lg rotate-[-1.5deg] shadow-[5px_5px_0_var(--ink-strong)]">{t.hero.roles[0]}</span>
+          <span class="inline-flex items-center gap-3">
+            <span class="font-display font-extrabold text-3xl text-ink">&</span>
+            <span class="chip chip-lg rotate-[1.5deg] shadow-[5px_5px_0_var(--ink-strong)]">{t.hero.roles[1]}</span>
+          </span>
         </div>
-        <div class="hero-chip">
-          <b>✦</b> {t.hero.location}
+
+        <p class="mt-7 text-lg font-semibold text-ink/75 leading-snug max-w-[38ch] mx-auto lg:mx-0">
+          {t.hero.description}
+        </p>
+
+        <div class="flex items-center justify-center lg:justify-start mt-8">
+          <SocialIcons size="lg" />
         </div>
       </div>
     </div>
@@ -73,6 +86,24 @@ const t = useTranslations(lang);
     padding: 48px 44px 56px;
     position: relative;
     overflow: hidden;
+  }
+
+  /* El recorte llega cortado por abajo (el torso toca el borde de la imagen).
+     Sin marco que lo disimule, ese corte recto se vería sobre el dorado, así
+     que se difumina para que la figura se funda con la banda. */
+  .hero-photo {
+    /* Las paradas intermedias evitan que se note dónde arranca el degradado:
+       con una sola parada queda una línea horizontal sobre la camiseta. */
+    --hero-fade: linear-gradient(
+      to bottom,
+      #000 60%,
+      rgba(0, 0, 0, 0.94) 71%,
+      rgba(0, 0, 0, 0.74) 81%,
+      rgba(0, 0, 0, 0.38) 91%,
+      transparent 100%
+    );
+    -webkit-mask-image: var(--hero-fade);
+    mask-image: var(--hero-fade);
   }
 
   .hero-chip {
