@@ -12,20 +12,17 @@ const t = useTranslations(lang);
 
 <section id="hero" class="relative overflow-visible pt-6 pb-12">
   <div class="hero-band">
-    <!-- Marquesina gigante con stroke asomando por arriba -->
-    <div class="hero-stroke-marquee" aria-hidden="true">
-      <div class="hero-stroke-track">
-        <span class="display stroke">DAVID TORRES&nbsp;✦&nbsp;FULL-STACK&nbsp;✦&nbsp;DATA ANALYST&nbsp;✦&nbsp;</span>
-        <span class="display stroke">DAVID TORRES&nbsp;✦&nbsp;FULL-STACK&nbsp;✦&nbsp;DATA ANALYST&nbsp;✦&nbsp;</span>
-      </div>
-    </div>
+    <!-- Nombre gigante de borde a borde. Se dimensiona en `cqw` (ancho de la
+         banda, que es el contenedor), así que llena el ancho en cualquier
+         pantalla sin depender del `vw` ni de los márgenes de la página. -->
+    <h1 class="hero-name display">David&nbsp;Torres</h1>
 
-    <!-- Foto al centro, texto repartido a izquierda y derecha.
-         En móvil las tres columnas se apilan en este mismo orden. -->
-    <div class="relative z-10 mt-12 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8 xl:gap-12">
+    <!-- Foto al centro subiendo hasta solaparse con el nombre, y el texto
+         repartido arriba a izquierda y derecha. En móvil se apila todo. -->
+    <div class="relative z-10 mt-7 grid items-start gap-10 lg:mt-0 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8 xl:gap-12">
 
-      <!-- Izquierda: disponibilidad y titular -->
-      <div class="hero-animate text-center lg:text-right">
+      <!-- Izquierda: disponibilidad, saludo y descripción -->
+      <div class="hero-animate text-center lg:text-right lg:pt-4">
         <!-- `text-left` para que, si el texto parte en dos líneas en pantallas
              medianas, no herede el alineado a la derecha de la columna -->
         <span class="badge text-left">
@@ -33,13 +30,17 @@ const t = useTranslations(lang);
           {t.hero.available}
         </span>
 
-        <h1 class="display text-5xl sm:text-6xl xl:text-7xl text-ink mt-7 max-w-[11ch] mx-auto lg:mr-0">
+        <p class="display text-3xl sm:text-4xl xl:text-5xl text-ink mt-6 max-w-[12ch] mx-auto lg:mr-0">
           {t.hero.greeting}
-        </h1>
+        </p>
+
+        <p class="mt-5 text-lg font-semibold text-ink/75 leading-snug max-w-[34ch] mx-auto lg:mr-0">
+          {t.hero.description}
+        </p>
       </div>
 
       <!-- Centro: la foto, sin marco ni círculo detrás -->
-      <div class="hero-animate relative mx-auto w-full max-w-[17rem] sm:max-w-[20rem] xl:max-w-[22rem]">
+      <div class="hero-animate hero-photo-wrap relative mx-auto w-full max-w-[17rem] sm:max-w-[20rem] xl:max-w-[22rem]">
         <Image
           src={heroPhoto}
           alt={t.hero.imageAlt}
@@ -54,8 +55,8 @@ const t = useTranslations(lang);
         </div>
       </div>
 
-      <!-- Derecha: roles, descripción y redes -->
-      <div class="hero-animate text-center lg:text-left">
+      <!-- Derecha: roles y redes -->
+      <div class="hero-animate text-center lg:text-left lg:pt-4">
         <!-- El "&" va unido al segundo rol para que, al partirse la línea,
              no se quede colgando al final de la primera -->
         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
@@ -65,10 +66,6 @@ const t = useTranslations(lang);
             <span class="chip chip-lg rotate-[1.5deg] shadow-[5px_5px_0_var(--ink-strong)]">{t.hero.roles[1]}</span>
           </span>
         </div>
-
-        <p class="mt-7 text-lg font-semibold text-ink/75 leading-snug max-w-[38ch] mx-auto lg:mx-0">
-          {t.hero.description}
-        </p>
 
         <div class="flex items-center justify-center lg:justify-start mt-8">
           <SocialIcons size="lg" />
@@ -86,6 +83,33 @@ const t = useTranslations(lang);
     padding: 48px 44px 56px;
     position: relative;
     overflow: hidden;
+    /* Convierte la banda en contenedor de consulta para que el nombre pueda
+       medirse contra su ancho interior con `cqw` */
+    container-type: inline-size;
+  }
+
+  /* El nombre ocupa todo el ancho de la banda. El coeficiente de `cqw` está
+     ajustado a mano a la métrica de Bricolage Grotesque en 800: con otra
+     fuente o si cambia el texto hay que volver a medirlo. */
+  .hero-name {
+    font-size: 14.5cqw;
+    line-height: 0.86;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: center;
+    color: var(--ink-strong);
+    margin: 0;
+    position: relative;
+    z-index: 0;
+  }
+
+  /* Sólo a partir de `lg` las tres columnas conviven: ahí la foto sube hasta
+     meterse entre las letras del nombre. Apiladas en móvil no hay nada que
+     solapar, y el tirón hacia arriba se comería el hueco con la descripción. */
+  @media (min-width: 1024px) {
+    .hero-photo-wrap {
+      margin-top: -7cqw;
+    }
   }
 
   /* El recorte llega cortado por abajo (el torso toca el borde de la imagen).
@@ -132,33 +156,6 @@ const t = useTranslations(lang);
     font-size: 16px;
   }
 
-  .hero-stroke-marquee {
-    position: absolute;
-    top: -34px;
-    left: 0;
-    right: 0;
-    overflow: hidden;
-    z-index: 0;
-  }
-
-  .hero-stroke-track {
-    display: flex;
-    width: max-content;
-    animation: scroll-left 20s linear infinite;
-  }
-
-  .hero-stroke-track span {
-    font-size: clamp(70px, 13vw, 168px);
-    white-space: nowrap;
-    opacity: 0.5;
-  }
-
-  @keyframes scroll-left {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
   .hero-animate {
     opacity: 0;
     transform: translateY(30px);
@@ -183,10 +180,6 @@ const t = useTranslations(lang);
       animation: none;
       opacity: 1;
       transform: none;
-    }
-
-    .hero-stroke-track {
-      animation: none;
     }
   }
 
