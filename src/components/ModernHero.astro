@@ -204,6 +204,17 @@ const t = useTranslations(lang);
     }
   }
 
+  /* Entre `md` y `xl` la barra lateral fija de navegación (su borde derecho
+     cae en 78px) invade el ancho de contenido, que en ese rango sólo tiene
+     48px de margen de página. El hero se aparta lo justo para no quedar
+     debajo; desde `xl` el margen ya la libra de sobra. */
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .hero-band {
+      padding-left: 48px;
+      padding-right: 48px;
+    }
+  }
+
   @media (max-width: 640px) {
     .hero-band {
       padding: 4px 0 36px;
@@ -211,6 +222,21 @@ const t = useTranslations(lang);
 
     .hero-glow {
       filter: blur(30px);
+    }
+
+    /* En móvil el nombre gigante se oculta, pero sigue siendo el h1 de la
+       página: se esconde sólo de la vista, no del DOM, para no dejar la
+       página sin encabezado principal para lectores de pantalla ni para
+       los buscadores. */
+    .hero-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 </style>
