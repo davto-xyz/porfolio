@@ -19,10 +19,10 @@ const t = useTranslations(lang);
 
     <!-- Foto al centro subiendo hasta solaparse con el nombre, y el texto
          repartido arriba a izquierda y derecha. En móvil se apila todo. -->
-    <div class="relative z-10 mt-7 grid items-start gap-10 lg:mt-0 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8 xl:gap-12">
+    <div class="relative mt-7 grid items-start gap-10 lg:mt-0 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8 xl:gap-12">
 
       <!-- Izquierda: disponibilidad, saludo y descripción -->
-      <div class="hero-animate text-center lg:text-right lg:pt-4">
+      <div class="hero-animate relative z-10 text-center lg:text-right lg:pt-4">
         <!-- `text-left` para que, si el texto parte en dos líneas en pantallas
              medianas, no herede el alineado a la derecha de la columna -->
         <span class="badge text-left">
@@ -39,12 +39,14 @@ const t = useTranslations(lang);
         </p>
       </div>
 
-      <!-- Centro: la foto, sin marco ni círculo detrás -->
+      <!-- Centro: la foto, sin marco ni círculo detrás. El halo dorado es lo
+           único que queda del fondo: un punto difuminado tras la figura. -->
       <div class="hero-animate hero-photo-wrap relative mx-auto w-full max-w-[17rem] sm:max-w-[20rem] xl:max-w-[22rem]">
+        <div class="hero-glow" aria-hidden="true"></div>
         <Image
           src={heroPhoto}
           alt={t.hero.imageAlt}
-          class="hero-photo w-full h-auto"
+          class="hero-photo relative z-10 w-full h-auto"
           loading="eager"
           format="webp"
           quality={100}
@@ -56,7 +58,7 @@ const t = useTranslations(lang);
       </div>
 
       <!-- Derecha: roles y redes -->
-      <div class="hero-animate text-center lg:text-left lg:pt-4">
+      <div class="hero-animate relative z-10 text-center lg:text-left lg:pt-4">
         <!-- El "&" va unido al segundo rol para que, al partirse la línea,
              no se quede colgando al final de la primera -->
         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
@@ -76,25 +78,35 @@ const t = useTranslations(lang);
 </section>
 
 <style>
-  /* Sin borde y con el dorado disolviéndose hacia abajo: en vez de una caja
-     cerrada, la banda se funde con el fondo de la página. El degradado acaba
-     en `transparent`, no en un color fijo, para que valga sea cual sea ese
-     fondo. */
+  /* Ya no hay banda: el hero va sobre el fondo de la página y el único color
+     es el halo de detrás de la foto. Sin relleno lateral, el nombre aprovecha
+     todo el ancho de la columna de contenido. */
   .hero-band {
-    background: linear-gradient(
-      to bottom,
-      var(--gold) 0%,
-      var(--gold) 68%,
-      rgba(246, 166, 13, 0.55) 86%,
-      rgba(246, 166, 13, 0) 100%
-    );
-    border-radius: 36px 36px 0 0;
-    padding: 48px 44px 72px;
+    padding: 8px 0 56px;
     position: relative;
-    overflow: hidden;
     /* Convierte la banda en contenedor de consulta para que el nombre pueda
        medirse contra su ancho interior con `cqw` */
     container-type: inline-size;
+  }
+
+  /* Punto dorado muy difuminado tras la figura. El degradado radial ya cae a
+     transparente por sí solo; el `blur` acaba de deshacer cualquier borde. */
+  .hero-glow {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 150%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+      circle,
+      rgba(246, 166, 13, 0.75) 0%,
+      rgba(246, 166, 13, 0.4) 42%,
+      rgba(246, 166, 13, 0) 68%
+    );
+    filter: blur(44px);
+    z-index: 0;
+    pointer-events: none;
   }
 
   /* El nombre ocupa todo el ancho de la banda. El coeficiente de `cqw` está
@@ -109,7 +121,7 @@ const t = useTranslations(lang);
     color: var(--ink-strong);
     margin: 0;
     position: relative;
-    z-index: 0;
+    z-index: 1;
   }
 
   /* Sólo a partir de `lg` las tres columnas conviven: ahí la foto sube hasta
@@ -194,7 +206,11 @@ const t = useTranslations(lang);
 
   @media (max-width: 640px) {
     .hero-band {
-      padding: 36px 24px 44px;
+      padding: 4px 0 36px;
+    }
+
+    .hero-glow {
+      filter: blur(30px);
     }
   }
 </style>
