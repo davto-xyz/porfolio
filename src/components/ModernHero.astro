@@ -76,11 +76,20 @@ const t = useTranslations(lang);
 </section>
 
 <style>
+  /* Sin borde y con el dorado disolviéndose hacia abajo: en vez de una caja
+     cerrada, la banda se funde con el fondo de la página. El degradado acaba
+     en `transparent`, no en un color fijo, para que valga sea cual sea ese
+     fondo. */
   .hero-band {
-    background: var(--gold);
-    border: 3px solid var(--ink-strong);
-    border-radius: 36px;
-    padding: 48px 44px 56px;
+    background: linear-gradient(
+      to bottom,
+      var(--gold) 0%,
+      var(--gold) 68%,
+      rgba(246, 166, 13, 0.55) 86%,
+      rgba(246, 166, 13, 0) 100%
+    );
+    border-radius: 36px 36px 0 0;
+    padding: 48px 44px 72px;
     position: relative;
     overflow: hidden;
     /* Convierte la banda en contenedor de consulta para que el nombre pueda
