@@ -40,18 +40,23 @@ const t = useTranslations(lang);
       </div>
 
       <!-- Centro: la foto, sin marco ni círculo detrás. El halo dorado es lo
-           único que queda del fondo: un punto difuminado tras la figura. -->
-      <div class="hero-animate hero-photo-wrap relative mx-auto w-full max-w-[17rem] sm:max-w-[20rem] xl:max-w-[22rem]">
+           único que queda del fondo: un punto difuminado tras la figura.
+           Este contenedor no debe crear contexto de apilamiento propio: halo
+           y foto tienen que quedar a distinto lado del nombre (ver estilos).
+           Por eso la animación de entrada vive en el div interior. -->
+      <div class="hero-photo-wrap relative mx-auto w-full max-w-[17rem] sm:max-w-[20rem] xl:max-w-[22rem]">
         <div class="hero-glow" aria-hidden="true"></div>
-        <Image
-          src={heroPhoto}
-          alt={t.hero.imageAlt}
-          class="hero-photo relative z-10 w-full h-auto"
-          loading="eager"
-          format="webp"
-          quality={100}
-          data-hero-tilt
-        />
+        <div class="hero-animate hero-photo-layer">
+          <Image
+            src={heroPhoto}
+            alt={t.hero.imageAlt}
+            class="hero-photo w-full h-auto"
+            loading="eager"
+            format="webp"
+            quality={100}
+            data-hero-tilt
+          />
+        </div>
         <div class="hero-chip">
           <b>✦</b> {t.hero.location}
         </div>
@@ -87,6 +92,21 @@ const t = useTranslations(lang);
     /* Convierte la banda en contenedor de consulta para que el nombre pueda
        medirse contra su ancho interior con `cqw` */
     container-type: inline-size;
+  }
+
+  /* Orden de capas del hero, de atrás hacia delante:
+       0  halo dorado
+       1  nombre gigante
+       2  foto
+      20  chip de ubicación
+     Para que el halo quede detrás del nombre y la foto delante, los tres han
+     de resolverse en el mismo contexto de apilamiento. De ahí que
+     `.hero-photo-wrap` no lleve ni `transform` ni `z-index`: con la animación
+     de entrada encima creaba contexto propio y arrastraba la foto al nivel
+     del halo, que es por lo que el nombre se pintaba sobre la cara. */
+  .hero-photo-layer {
+    position: relative;
+    z-index: 2;
   }
 
   /* Punto dorado muy difuminado tras la figura. El degradado radial ya cae a
